@@ -12,7 +12,10 @@
 //     Other
 //         total_distance += (x - x0) % 6
 
+use std::cmp::Reverse;
 use std::fs;
+
+const WAYPOINTS_SEQ: [char; 6] = ['r', 'o', 'y', 'g', 'b', 'v'];
 
 fn main() {
     // let input: Vec<char> = read_input("input.txt");
@@ -33,27 +36,25 @@ fn read_input(input: &str) -> Vec<char> {
 }
 
 fn calculate_distance(input: Vec<char>) -> u16 {
-    let waypoints_seq = vec!['r', 'o', 'y', 'g', 'b', 'v'];
-
     let mut current_pos: usize = 0; // initial position in "r"
     let mut total_distance: u16 = 0;
     for ch in input {
-        if let Some(next_pos) = waypoints_seq.iter().position(|v| v == &ch) {
-            if ch == waypoints_seq[current_pos] {
-                total_distance += 6;
-            } else {
-                total_distance += ((next_pos as i8 - current_pos as i8).rem_euclid(6)) as u16;
-            }
-            current_pos = next_pos;
+        let Some(next_pos) = WAYPOINTS_SEQ.iter().position(|&v| v == ch) else {
+            continue;
+        };
+        if next_pos == current_pos {
+            total_distance += 6;
+        } else {
+            total_distance += ((next_pos as i8 - current_pos as i8).rem_euclid(6)) as u16;
         }
+        current_pos = next_pos;
     }
-    return total_distance;
+    total_distance
 }
 
-fn rearrange_input(input: Vec<char>) -> Vec<char> {
-    let mut rearranged_input = input.clone();
-    rearranged_input.sort_by_key(|&k| std::cmp::Reverse(char_weights(k)));
-    return rearranged_input;
+fn rearrange_input(mut input: Vec<char>) -> Vec<char> {
+    input.sort_by_key(|&k| Reverse(char_weights(k)));
+    input
 }
 
 fn char_weights(c: char) -> u8 {
